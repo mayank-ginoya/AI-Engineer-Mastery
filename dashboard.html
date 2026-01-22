@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Engineer Mastery Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --success: #22c55e;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .progress-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid #334155;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar-bg {
+            background: #334155;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .day-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .day-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .day-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .day-card.completed {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .day-number {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        .day-status {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .badge-list {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+
+        .badge.unlocked {
+            opacity: 1;
+            filter: grayscale(0);
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Engineer Mastery 🚀</h1>
+        <p style="color: var(--text-secondary)">30-Day Journey to Production AI</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="days-completed">0/30</div>
+                <div class="day-status">Days Finished</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="streak">0</div>
+                <div class="day-status">Daily Streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="skills-count">0</div>
+                <div class="day-status">Skills Mastered</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <h3>Overall Progress</h3>
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="main-progress"></div>
+            </div>
+            <div class="day-grid" id="day-grid">
+                <!-- Days will be generated by JS -->
+            </div>
+        </div>
+
+        <h3>Badges Earned</h3>
+        <div class="badge-list" id="badge-list">
+            <div class="badge" id="badge-python">🐍 Python Novice</div>
+            <div class="badge" id="badge-data">📊 Data Detective</div>
+            <div class="badge" id="badge-ml">🧠 ML Apprentice</div>
+            <div class="badge" id="badge-vision">🖼️ Visionary</div>
+            <div class="badge" id="badge-genai">🤖 GenAI Architect</div>
+            <div class="badge" id="badge-master">🏆 AI Master</div>
+        </div>
+    </div>
+
+    <script>
+        const dayGrid = document.getElementById('day-grid');
+        let completedDays = JSON.parse(localStorage.getItem('completedDays') || '[]');
+
+        function init() {
+            for (let i = 1; i <= 30; i++) {
+                const card = document.createElement('div');
+                card.className = `day-card ${completedDays.includes(i) ? 'completed' : ''}`;
+                card.onclick = () => toggleDay(i);
+                card.innerHTML = `
+                    <span class="day-number">Day ${i}</span>
+                    <span class="day-status">${completedDays.includes(i) ? '✅ Done' : '⏳ Pending'}</span>
+                `;
+                dayGrid.appendChild(card);
+            }
+            updateStats();
+        }
+
+        function toggleDay(day) {
+            if (completedDays.includes(day)) {
+                completedDays = completedDays.filter(d => d !== day);
+            } else {
+                completedDays.push(day);
+            }
+            localStorage.setItem('completedDays', JSON.stringify(completedDays));
+            location.reload();
+        }
+
+        function updateStats() {
+            const count = completedDays.length;
+            document.getElementById('days-completed').innerText = `${count}/30`;
+            document.getElementById('main-progress').style.width = `${(count / 30) * 100}%`;
+            
+            if (count >= 5) document.getElementById('badge-python').classList.add('unlocked');
+            if (count >= 10) document.getElementById('badge-data').classList.add('unlocked');
+            if (count >= 15) document.getElementById('badge-ml').classList.add('unlocked');
+            if (count >= 21) document.getElementById('badge-vision').classList.add('unlocked');
+            if (count >= 28) document.getElementById('badge-genai').classList.add('unlocked');
+            if (count >= 30) document.getElementById('badge-master').classList.add('unlocked');
+        }
+
+        init();
+    </script>
+</body>
+</html>
